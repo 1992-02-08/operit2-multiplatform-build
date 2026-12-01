@@ -51,7 +51,9 @@ jobs:
 
       - name: Install plugin build tools
         shell: pwsh
-        run: npm install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
+        run: |
+          corepack enable
+          npm install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
 
       - name: Install FVM
         shell: pwsh
