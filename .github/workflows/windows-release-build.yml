@@ -93,7 +93,7 @@ jobs:
       - name: Prebuild Rust bridge (visible diagnostics)
         shell: pwsh
         run: |
-          python tools/build_scripts/cargo_build.py cargo build --manifest-path apps/flutter/app/native/operit-flutter-bridge/Cargo.toml --release
+          python tools/build_scripts/cargo_build.py cargo build --manifest-path apps/flutter/native/operit-flutter-bridge/Cargo.toml --release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build and package Windows app
