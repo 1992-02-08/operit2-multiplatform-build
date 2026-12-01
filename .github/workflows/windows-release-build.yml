@@ -22,6 +22,11 @@ on:
           - "all"
           - "x86_64"
           - "aarch64"
+      lean:
+        description: "Skip vendored llama.cpp / MNN compilation (faster, no local LLM engine)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -36,6 +41,8 @@ jobs:
       FVM_VERSION: 4.3.0
       PYTHONUTF8: "1"
       PYTHONIOENCODING: "utf-8"
+      OPERIT_ENABLE_LLAMA: ${{ inputs.lean && '0' || '1' }}
+      OPERIT_ENABLE_MNN: ${{ inputs.lean && '0' || '1' }}
 
     steps:
       - name: Checkout
