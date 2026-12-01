@@ -85,7 +85,10 @@ def run(command, **kwargs):
 
 
 def output(command):
-    return run(command, capture_output=True, text=True).stdout.strip()
+    # Windows runners decode subprocess output with cp1252 by default. Cargo
+    # emits UTF-8 paths/messages, so tolerate undecodable bytes instead of
+    # crashing the whole V8 preparation step.
+    return run(command, capture_output=True, text=True, errors="replace").stdout.strip()
 
 
 def api_level():
