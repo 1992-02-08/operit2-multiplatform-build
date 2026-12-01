@@ -100,6 +100,10 @@ jobs:
       - name: Prebuild Rust bridge (visible diagnostics)
         shell: pwsh
         run: |
+          # The runtime build script asserts that generated ToolPkg assets match
+          # their package sources, so sync before any standalone Cargo build.
+          python -c "import sys; sys.path.insert(0, 'tools/build_scripts'); from common import prepare_plugin_assets; prepare_plugin_assets(flutter_assets=True)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/build_scripts/cargo_build.py cargo build --manifest-path apps/flutter/native/operit-flutter-bridge/Cargo.toml --release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
