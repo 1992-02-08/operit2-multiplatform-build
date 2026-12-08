@@ -138,11 +138,14 @@ jobs:
         with:
           node-version: 24
 
+      # :embeddedShizuku (tools/android-shizuku) sets source/target/jvmTarget to
+      # 21 while the other Android modules stay on 17; a JDK 17 toolchain fails it
+      # with "invalid source release: 21" (run 48133720216, after 1h35m of Gradle).
       - name: Install Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Install Emscripten
         uses: mymindstorm/setup-emsdk@v14
@@ -200,6 +203,14 @@ jobs:
           build_number=$(printf '%s' "$version_line" | sed -E 's/^version:[[:space:]]*([0-9.]+)\+([0-9]+).*/\2/')
           echo "build $build_name+$build_number"
           python3 tools/build_scripts/build_flutter_android.py --build-name "$build_name" --build-number "$build_number" --enforce-lockfile
+
+      - name: Save source-built V8 cache on failure
+        if: failure()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: tools/release/work/android-v8
+          key: ${{ runner.os }}-${{ runner.arch }}-android-v8-${{ hashFiles('tools/build_scripts/prepare_android_v8.py', 'apps/flutter/native/operit-flutter-bridge/Cargo.lock') }}
 
       - name: Build and package Android module
         continue-on-error: true
