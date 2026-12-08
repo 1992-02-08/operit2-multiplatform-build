@@ -114,12 +114,19 @@ jobs:
           chmod +x /tmp/llvm.sh
           sudo /tmp/llvm.sh 21
           sudo apt-get install -y clang-21 lld-21 libclang-21-dev llvm-21-dev
-          # Expose a versioned libclang.so.21 where the V8 helper looks for it.
+          # Expose a resolvable libclang for bindgen. LLVM 21 does not ship
+          # libclang.so.1, so the previous hardcoded target produced a dangling
+          # symlink and bindgen only panicked with "Unable to find libclang"
+          # after V8 had already been compiled from source (~90 minutes).
+          libclang_src=$(ls -1 /usr/lib/llvm-21/lib/libclang.so* \
+            /usr/lib/x86_64-linux-gnu/libclang-21.so* 2>/dev/null | head -n1)
+          [ -n "$libclang_src" ] || { echo "libclang for LLVM 21 not found"; exit 1; }
           sudo mkdir -p /usr/lib/llvm21/lib
-          if [ ! -e /usr/lib/llvm21/lib/libclang.so.21 ]; then
-            sudo ln -s /usr/lib/llvm-21/lib/libclang.so.1 /usr/lib/llvm21/lib/libclang.so.21
-          fi
-          ls -l /usr/lib/llvm21/lib/libclang.so.21
+          sudo ln -sfn "$libclang_src" /usr/lib/llvm21/lib/libclang.so.21
+          # -L follows the link: a dangling target fails here in seconds instead
+          # of one and a half hours into the V8 build.
+          ls -lL /usr/lib/llvm21/lib/libclang.so.21 \
+            || { echo "dangling libclang link: $libclang_src"; exit 1; }
 
       - name: Install bootstrap Dart
         uses: dart-lang/setup-dart@v1

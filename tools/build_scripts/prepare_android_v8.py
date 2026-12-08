@@ -392,6 +392,10 @@ def find_libclang():
     for directory in candidates:
         libraries += sorted(directory.glob(pattern))
     for library in libraries:
+        # A dangling symlink still matches the glob but cannot be loaded; never
+        # hand bindgen a directory whose only libclang is broken.
+        if not library.is_file():
+            continue
         match = re.search(r"libclang\.so\.(\d+)", library.name)
         if match and int(match.group(1)) >= 21:
             return library.parent
