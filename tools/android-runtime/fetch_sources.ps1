@@ -10,7 +10,10 @@ New-Item -ItemType Directory -Force -Path $sourcesDir | Out-Null
 $items = @(
     @{
         Name = "busybox-1.38.0"
-        Url = "https://busybox.net/downloads/busybox-1.38.0.tar.bz2"
+        # busybox.net times out from GitHub-hosted runners; this repo hosts the
+        # identical archive as a release asset and keeps upstream as a fallback.
+        Url = "https://github.com/1992-02-08/operit2-multiplatform-build/releases/download/android-runtime-sources-v1/busybox-1.38.0.tar.bz2"
+        Mirrors = @("https://busybox.net/downloads/busybox-1.38.0.tar.bz2")
         Archive = "busybox-1.38.0.tar.bz2"
         Sha256 = "34F9EA6FF8636F2C9241153B9114EEFA9E65674A45318AE1EF95BB5F31C53BB2"
         Extracted = "busybox-1.38.0"
@@ -59,7 +62,7 @@ function Get-VerifiedArchive {
         foreach ($uri in $uris) {
             try {
                 Write-Host "Downloading $($Item.Name) from $uri (attempt $attempt)"
-                Invoke-WebRequest -Uri $uri -OutFile $Path -TimeoutSec 600 -MaximumRetryCount 2
+                Invoke-WebRequest -Uri $uri -OutFile $Path -TimeoutSec 300 -MaximumRetryCount 1
                 if ((Get-FileHash -Algorithm SHA256 -Path $Path).Hash.ToUpperInvariant() -eq $Item.Sha256) {
                     return
                 }
